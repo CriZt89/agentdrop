@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserProvider, Contract, JsonRpcProvider, formatUnits, isAddress, parseUnits } from 'ethers'
-import type { Eip1193Provider } from 'ethers'
+import type { Eip1193Provider, InterfaceAbi } from 'ethers'
 import {
   ADROP_ADDRESS,
   BSC_CHAIN_ID,
@@ -13,8 +13,9 @@ import {
 } from './config'
 import abiJson from './contracts/abi.json'
 
-const HUB_ABI: string[] = abiJson.hub
-const TOKEN_ABI: string[] = abiJson.token
+/** ABI hasil compile Hardhat (JSON). ethers v6 menerima format ini sebagai InterfaceAbi. */
+const HUB_ABI: InterfaceAbi = abiJson.hub
+const TOKEN_ABI: InterfaceAbi = abiJson.token
 
 /** RPC publik BSC hanya untuk baca (tanpa wallet). Bukan secret. */
 const BSC_PUBLIC_RPC = 'https://bsc-dataseed.binance.org/'
