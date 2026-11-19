@@ -4,8 +4,12 @@ import type { Eip1193Provider, InterfaceAbi } from 'ethers'
 import {
   ADROP_ADDRESS,
   BSC_CHAIN_ID,
+  BSC_PUBLIC_RPC,
+  CHAIN_NAME,
+  EXPLORER_BASE_URL,
   HUB_ADDRESS,
   HUB_DEPLOYED,
+  NATIVE_SYMBOL,
   REGISTRY_ABI,
   REGISTRY_ADDRESS,
   bscScanAddressUrl,
@@ -17,12 +21,8 @@ import abiJson from './contracts/abi.json'
 const HUB_ABI: InterfaceAbi = abiJson.hub
 const TOKEN_ABI: InterfaceAbi = abiJson.token
 
-/** RPC publik BSC hanya untuk baca (tanpa wallet). Bukan secret. */
-const BSC_PUBLIC_RPC = 'https://bsc-dataseed.binance.org/'
-
-/** Agent ID contoh (punya user) — hanya untuk mengisi contoh input, bukan data palsu. */
-const CONTOH_AGENT_ID =
-  '63630042389674789867681959213394516641686427208152784567804667454238504803871'
+/** Agent ID contoh di testnet — #1, dimiliki deployer (mock registry). */
+const CONTOH_AGENT_ID = '1'
 
 declare global {
   interface Window {
@@ -278,10 +278,10 @@ export default function App() {
             params: [
               {
                 chainId: `0x${BSC_CHAIN_ID.toString(16)}`,
-                chainName: 'BNB Smart Chain',
-                nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+                chainName: CHAIN_NAME,
+                nativeCurrency: { name: 'tBNB', symbol: NATIVE_SYMBOL, decimals: 18 },
                 rpcUrls: [BSC_PUBLIC_RPC],
-                blockExplorerUrls: ['https://bscscan.com'],
+                blockExplorerUrls: [EXPLORER_BASE_URL],
               },
             ],
           })
@@ -362,7 +362,7 @@ export default function App() {
     setCreatedDropId(null)
     setCreateTx(null)
     if (!account || !isBsc) {
-      setError('Hubungkan wallet dan pindah ke BNB Chain dulu.')
+      setError('Hubungkan wallet dan pindah ke BSC Testnet dulu.')
       return
     }
     if (!isAddress(tokenAddr)) {
@@ -460,7 +460,7 @@ export default function App() {
                 {shortAddress(account)}
               </span>
               <span className={`chain-badge ${isBsc ? 'ok' : 'warn'}`}>
-                {chainId === null ? 'Jaringan?' : isBsc ? 'BNB Chain' : `Chain ${chainId}`}
+                {chainId === null ? 'Jaringan?' : isBsc ? 'BSC Testnet' : `Chain ${chainId}`}
               </span>
               <button type="button" className="btn secondary" onClick={putuskanWallet}>
                 Putus
@@ -486,9 +486,9 @@ export default function App() {
       {account && !isBsc && (
         <div className="banner warn" role="alert">
           <strong>Jaringan salah.</strong> Wallet Anda terhubung ke jaringan lain.
-          AgentDrop berjalan di BNB Chain (Chain ID 56).{' '}
+          AgentDrop berjalan di BSC Testnet (Chain ID 97).{' '}
           <button type="button" className="btn small" onClick={pindahKeBsc}>
-            Pindah ke BNB Chain
+            Pindah ke BSC Testnet
           </button>
         </div>
       )}
@@ -632,7 +632,7 @@ export default function App() {
                 <input
                   type="text"
                   inputMode="numeric"
-                  placeholder="Contoh: 63630042389674789867681959213394516641686427208152784567804667454238504803871"
+                  placeholder="Contoh: 1"
                   value={agentId}
                   onChange={(e) => setAgentId(e.target.value)}
                   disabled={!HUB_DEPLOYED}
