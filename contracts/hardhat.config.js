@@ -34,6 +34,25 @@ module.exports = {
         ? [process.env.BSC_TESTNET_PRIVATE_KEY]
         : [],
     },
+    // BNB Chain mainnet (chain 56). Defining the network deploys nothing;
+    // a mainnet deploy still needs the user's explicit approval first.
+    // Key comes from the environment only — never commit a real key.
+    bsc: {
+      url: process.env.BSC_RPC_URL || BSC_RPC,
+      chainId: 56,
+      accounts: process.env.BSC_MAINNET_PRIVATE_KEY
+        ? [process.env.BSC_MAINNET_PRIVATE_KEY]
+        : [],
+    },
+  },
+  // BscScan source verification (hardhat-verify via toolbox).
+  // API key from the environment only; empty string keeps local
+  // compile/test working without a key.
+  etherscan: {
+    apiKey: {
+      bsc: process.env.BSCSCAN_API_KEY || "",
+      bscTestnet: process.env.BSCSCAN_API_KEY || "",
+    },
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS === "1",
