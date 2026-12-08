@@ -138,7 +138,7 @@ describe("AgentDropHub — BSC mainnet fork", function () {
         await hub.waitForDeployment();
 
         const Token = await ethers.getContractFactory("ADropToken", userSigner);
-        token = await Token.deploy();
+        token = await Token.deploy(USER_WALLET);
         await token.waitForDeployment();
 
         console.log(`    deployed on fork @ ${forkBlock}: hub=${await hub.getAddress()} token=${await token.getAddress()}`);

@@ -1,39 +1,34 @@
-// Konfigurasi alamat kontrak AgentDrop — SAAT INI: BSC TESTNET (Chain ID 97).
+// Konfigurasi alamat kontrak AgentDrop — BSC MAINNET (Chain ID 56).
 //
-// Deploy testnet 19 Nov 2026 (lihat ../deployments/bscTestnet.json):
-//   MockAgentID  0x68A88F8d60157Ab72E46eBD58B7637486Ab7CAfa
-//   ADropToken   0x5CDE5710913d7129a76f9Ea35657083Ed5b0b20d
-//   AgentDropHub 0x5b52Ab2efCd8a1c479F0D632e7433456fFA8fA15
-//
-// Saat pindah ke mainnet: ganti nilai di bawah dengan alamat mainnet,
-// registry asli 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F,
-// BSC_CHAIN_ID 56, dan RPC + explorer mainnet.
+// Deploy mainnet 4 Des 2026 dari wallet agen (CREATE2 proxy):
+//   Registry     0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F (SPACE ID Agent ID)
+//   ADropToken   0x140569F4203F8752Ac8a0e1Ff1B4AaC580b19e39
+//   AgentDropHub 0x88F28c139430cAa5054041BdA6C078A7f63d5790
 
-/** Registry Agent ID di testnet — MOCK (registry asli hanya ada di mainnet).
- *  Mock ini bernama sama ("SPACE ID Agent ID", "AI") dan punya ownerOf. */
+/** Registry Agent ID asli (SPACE ID) di BSC mainnet. */
 export const REGISTRY_ADDRESS =
-  '0x68A88F8d60157Ab72E46eBD58B7637486Ab7CAfa'
+  '0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F'
 
-/** AgentDropHub (testnet). */
-export const HUB_ADDRESS = '0x5b52Ab2efCd8a1c479F0D632e7433456fFA8fA15'
+/** AgentDropHub (mainnet). */
+export const HUB_ADDRESS = '0x88F28c139430cAa5054041BdA6C078A7f63d5790'
 
-/** Token ADROP (ERC-20, testnet). */
-export const ADROP_ADDRESS = '0x5CDE5710913d7129a76f9Ea35657083Ed5b0b20d'
+/** Token ADROP (ERC-20 demo, mainnet). */
+export const ADROP_ADDRESS = '0x140569F4203F8752Ac8a0e1Ff1B4AaC580b19e39'
 
-/** BSC Testnet. */
-export const BSC_CHAIN_ID = 97
+/** BSC mainnet. */
+export const BSC_CHAIN_ID = 56
 
 /** Nama jaringan untuk wallet_addEthereumChain. */
-export const CHAIN_NAME = 'BNB Smart Chain Testnet'
+export const CHAIN_NAME = 'BNB Smart Chain'
 
-/** Simbol mata uang asli testnet. */
-export const NATIVE_SYMBOL = 'tBNB'
+/** Simbol mata uang asli BSC. */
+export const NATIVE_SYMBOL = 'BNB'
 
-/** RPC publik BSC Testnet hanya untuk baca (tanpa wallet). Bukan secret. */
-export const BSC_PUBLIC_RPC = 'https://data-seed-prebsc-1-s1.binance.org:8545'
+/** RPC publik BSC mainnet hanya untuk baca (tanpa wallet). Bukan secret. */
+export const BSC_PUBLIC_RPC = 'https://bsc-dataseed.binance.org'
 
-/** Basis URL explorer testnet. */
-export const EXPLORER_BASE_URL = 'https://testnet.bscscan.com'
+/** Basis URL explorer mainnet. */
+export const EXPLORER_BASE_URL = 'https://bscscan.com'
 
 /** Alamat nol — penanda "belum di-deploy / belum diisi". */
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
@@ -46,10 +41,10 @@ export const REGISTRY_ABI = [
   'function ownerOf(uint256 tokenId) view returns (address)',
 ]
 
-/** Link BscScan testnet untuk sebuah transaksi. */
+/** Link BscScan untuk sebuah transaksi. */
 export const bscScanTxUrl = (hash: string) =>
   `${EXPLORER_BASE_URL}/tx/${hash}`
 
-/** Link BscScan testnet untuk sebuah alamat. */
+/** Link BscScan untuk sebuah alamat. */
 export const bscScanAddressUrl = (address: string) =>
   `${EXPLORER_BASE_URL}/address/${address}`

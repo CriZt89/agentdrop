@@ -25,7 +25,7 @@ describe("AgentDropHub (mock registry)", function () {
     hub = await Hub.deploy(await registry.getAddress());
 
     const Token = await ethers.getContractFactory("ADropToken");
-    token = await Token.deploy();
+    token = await Token.deploy(deployer.address);
 
     // Fund the creator with ADROP and mint agent IDs.
     await token.transfer(creator.address, ethers.parseEther("100000"));

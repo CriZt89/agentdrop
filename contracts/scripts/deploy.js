@@ -20,7 +20,7 @@ async function main() {
   console.log("Registry:", registry);
 
   const Token = await ethers.getContractFactory("ADropToken");
-  const token = await Token.deploy();
+  const token = await Token.deploy(deployer.address);
   await token.waitForDeployment();
   console.log("ADropToken deployed:", await token.getAddress());
 

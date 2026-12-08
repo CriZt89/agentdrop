@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BrowserProvider, Contract, JsonRpcProvider, formatUnits, isAddress, parseUnits } from 'ethers'
+import { BrowserProvider, Contract, ContractFactory, JsonRpcProvider, formatUnits, isAddress, parseUnits } from 'ethers'
 import type { Eip1193Provider, InterfaceAbi } from 'ethers'
 import {
   ADROP_ADDRESS,
@@ -16,12 +16,13 @@ import {
   bscScanTxUrl,
 } from './config'
 import abiJson from './contracts/abi.json'
+import adropTokenJson from './contracts/adrop-token.json'
 
 /** ABI hasil compile Hardhat (JSON). ethers v6 menerima format ini sebagai InterfaceAbi. */
 const HUB_ABI: InterfaceAbi = abiJson.hub
 const TOKEN_ABI: InterfaceAbi = abiJson.token
 
-/** Agent ID contoh di testnet — #1, dimiliki deployer (mock registry). */
+/** Agent ID contoh — isi dengan Agent ID milik pengklaim. */
 const CONTOH_AGENT_ID = '1'
 
 declare global {
@@ -117,6 +118,12 @@ export default function App() {
   const [createTx, setCreateTx] = useState<string | null>(null)
   const [createdDropId, setCreatedDropId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+
+  // Deploy token demo
+  const [deploying, setDeploying] = useState(false)
+  const [deployStep, setDeployStep] = useState('')
+  const [deployTx, setDeployTx] = useState<string | null>(null)
+  const [deployedToken, setDeployedToken] = useState<string | null>(null)
 
   const readProvider = useMemo(() => new JsonRpcProvider(BSC_PUBLIC_RPC), [])
   const tokenMetaCache = useRef(new Map<string, { symbol: string; decimals: number }>())
@@ -279,7 +286,7 @@ export default function App() {
               {
                 chainId: `0x${BSC_CHAIN_ID.toString(16)}`,
                 chainName: CHAIN_NAME,
-                nativeCurrency: { name: 'tBNB', symbol: NATIVE_SYMBOL, decimals: 18 },
+                nativeCurrency: { name: 'BNB', symbol: NATIVE_SYMBOL, decimals: 18 },
                 rpcUrls: [BSC_PUBLIC_RPC],
                 blockExplorerUrls: [EXPLORER_BASE_URL],
               },
@@ -357,12 +364,68 @@ export default function App() {
     }
   }
 
+  const deployTokenDemo = async () => {
+    setError(null)
+    setDeployedToken(null)
+    setDeployTx(null)
+    if (!window.ethereum) {
+      setError(
+        'Wallet tidak ditemukan. Pasang Binance Wallet atau MetaMask di browser Anda, lalu muat ulang halaman.',
+      )
+      return
+    }
+    setDeploying(true)
+    try {
+      // Hubungkan wallet dulu bila belum terhubung (pola yang sama dengan tombol Hubungkan).
+      const provider = getBrowserProvider()
+      if (!provider) return
+      let alamat = account
+      if (!alamat) {
+        const accounts = await provider.send('eth_requestAccounts', [])
+        if (accounts.length === 0) {
+          setError('Tidak ada akun wallet yang terhubung.')
+          return
+        }
+        alamat = accounts[0] as string
+        setAccount(alamat)
+        await refreshChainAndAccount()
+      }
+      const network = await provider.getNetwork()
+      if (Number(network.chainId) !== BSC_CHAIN_ID) {
+        setError('Pindah ke BSC mainnet dulu (tombol "Pindah ke BSC Mainnet" di atas), lalu coba lagi.')
+        return
+      }
+      const signer = await provider.getSigner()
+      const recipient = await signer.getAddress()
+      setDeployStep('Menunggu konfirmasi deploy di wallet…')
+      const factory = new ContractFactory(
+        adropTokenJson.abi as InterfaceAbi,
+        adropTokenJson.bytecode,
+        signer,
+      )
+      const token = await factory.deploy(recipient)
+      const tx = token.deploymentTransaction()
+      if (tx) setDeployTx(tx.hash)
+      setDeployStep('Deploy terkirim, menunggu konfirmasi blockchain…')
+      await token.waitForDeployment()
+      const alamatToken = await token.getAddress()
+      setDeployedToken(alamatToken)
+      setTokenAddr(alamatToken)
+      setDeployStep('Token demo berhasil di-deploy. Alamatnya sudah terisi di kolom token di bawah — lanjut isi jumlah, maks klaim, kedaluwarsa, nama, lalu Buat Drop.')
+    } catch (e) {
+      setDeployStep('')
+      setError(`Deploy token demo gagal: ${pesanError(e)}`)
+    } finally {
+      setDeploying(false)
+    }
+  }
+
   const buatDrop = async () => {
     setError(null)
     setCreatedDropId(null)
     setCreateTx(null)
     if (!account || !isBsc) {
-      setError('Hubungkan wallet dan pindah ke BSC Testnet dulu.')
+      setError('Hubungkan wallet dan pindah ke BSC mainnet dulu.')
       return
     }
     if (!isAddress(tokenAddr)) {
@@ -460,7 +523,7 @@ export default function App() {
                 {shortAddress(account)}
               </span>
               <span className={`chain-badge ${isBsc ? 'ok' : 'warn'}`}>
-                {chainId === null ? 'Jaringan?' : isBsc ? 'BSC Testnet' : `Chain ${chainId}`}
+                {chainId === null ? 'Jaringan?' : isBsc ? 'BSC Mainnet' : `Chain ${chainId}`}
               </span>
               <button type="button" className="btn secondary" onClick={putuskanWallet}>
                 Putus
@@ -486,9 +549,9 @@ export default function App() {
       {account && !isBsc && (
         <div className="banner warn" role="alert">
           <strong>Jaringan salah.</strong> Wallet Anda terhubung ke jaringan lain.
-          AgentDrop berjalan di BSC Testnet (Chain ID 97).{' '}
+          AgentDrop berjalan di BSC Mainnet (Chain ID 56).{' '}
           <button type="button" className="btn small" onClick={pindahKeBsc}>
-            Pindah ke BSC Testnet
+            Pindah ke BSC Mainnet
           </button>
         </div>
       )}
@@ -726,6 +789,44 @@ export default function App() {
             </p>
           )}
           <div className="form">
+            <div>
+              <p className="hint">
+                Belum punya token? Deploy token demo ADROP baru (1.000.000.000
+                ADROP langsung masuk ke wallet Anda), lalu buat drop dari token itu.
+              </p>
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={deployTokenDemo}
+                disabled={!HUB_DEPLOYED || deploying || creating}
+              >
+                {deploying ? 'Men-deploy…' : 'Deploy token demo'}
+              </button>
+              {deployStep && <p className="result">{deployStep}</p>}
+              {deployTx && (
+                <p className="result">
+                  Tx deploy:{' '}
+                  <a href={bscScanTxUrl(deployTx)} target="_blank" rel="noreferrer">
+                    {deployTx}
+                  </a>
+                </p>
+              )}
+              {deployedToken && (
+                <p className="result ok">
+                  ✓ Token demo baru:{' '}
+                  <input
+                    type="text"
+                    readOnly
+                    value={deployedToken}
+                    onFocus={(e) => e.target.select()}
+                    aria-label="Alamat token demo baru"
+                  />{' '}
+                  <a href={bscScanAddressUrl(deployedToken)} target="_blank" rel="noreferrer">
+                    Lihat di BscScan
+                  </a>
+                </p>
+              )}
+            </div>
             <label>
               Alamat token (ERC-20)
               <input
